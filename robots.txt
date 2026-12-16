@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /dl/
 Sitemap: https://temurkhan.github.io/tidyledger/sitemap.xml
