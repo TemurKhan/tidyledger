@@ -1,11 +1,11 @@
 // One place for product links. Set url to the Gumroad product link once it exists.
 window.TL_PRODUCTS = {
-  bookkeeping: { name: 'Small Business Bookkeeping & Tax Tracker', price: '$17', url: '', img: 'assets/img/bookkeeping_1_hero.jpg', blurb: 'Income, expenses, mileage, monthly profit, Schedule C totals and a quarterly tax set-aside.' },
-  budget: { name: 'Personal Budget Planner', price: '$12', url: '', img: 'assets/img/budget_1_hero.jpg', blurb: 'Plan every dollar, log spending, budget vs actual for any month, 50/30/20 check.' },
-  invoices: { name: 'Freelancer Invoice & Client Tracker', price: '$15', url: '', img: 'assets/img/invoices_1_hero.jpg', blurb: 'Printable invoices, paid/overdue status, money owed by age, top clients.' },
-  debt: { name: 'Debt Payoff Planner', price: '$12', url: '', img: 'assets/img/debt_1_hero.jpg', blurb: 'Snowball or avalanche, debt-free date, month-by-month payments, interest saved.' },
-  rental: { name: 'Rental Property Tracker', price: '$19', url: '', img: 'assets/img/rental_1_hero.jpg', blurb: 'Rent, expenses, cash flow, cap rate and Schedule E totals for up to 10 properties.' },
-  bundle: { name: 'The Money Toolkit: all 5', price: '$39', url: '', img: '', blurb: 'All five spreadsheets in one download.' },
+  bookkeeping: { name: 'Small Business Bookkeeping & Tax Tracker', price: '$17', url: 'https://taimurali4.gumroad.com/l/zbgedn', img: 'assets/img/bookkeeping_1_hero.jpg', blurb: 'Income, expenses, mileage, monthly profit, Schedule C totals and a quarterly tax set-aside.' },
+  budget: { name: 'Personal Budget Planner', price: '$12', url: 'https://taimurali4.gumroad.com/l/uxnype', img: 'assets/img/budget_1_hero.jpg', blurb: 'Plan every dollar, log spending, budget vs actual for any month, 50/30/20 check.' },
+  invoices: { name: 'Freelancer Invoice & Client Tracker', price: '$15', url: 'https://taimurali4.gumroad.com/l/ugfvc', img: 'assets/img/invoices_1_hero.jpg', blurb: 'Printable invoices, paid/overdue status, money owed by age, top clients.' },
+  debt: { name: 'Debt Payoff Planner', price: '$12', url: 'https://taimurali4.gumroad.com/l/ufkhhf', img: 'assets/img/debt_1_hero.jpg', blurb: 'Snowball or avalanche, debt-free date, month-by-month payments, interest saved.' },
+  rental: { name: 'Rental Property Tracker', price: '$19', url: 'https://taimurali4.gumroad.com/l/qintix', img: 'assets/img/rental_1_hero.jpg', blurb: 'Rent, expenses, cash flow, cap rate and Schedule E totals for up to 10 properties.' },
+  bundle: { name: 'The Money Toolkit: all 5', price: '$39', url: 'https://taimurali4.gumroad.com/l/earta', img: '', blurb: 'All five spreadsheets in one download.' },
 };
 // Renders <div data-cta="key"> boxes and <div id="catalog"> grids.
 (function () {
