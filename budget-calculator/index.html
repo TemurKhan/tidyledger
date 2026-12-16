@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50/30/20 Budget Calculator (Free, Private) | TidyLedger</title>
+<meta name="description" content="Free 50/30/20 budget calculator. Enter your take-home pay and monthly costs to see how your needs, wants and savings compare with the 50/30/20 rule, and where to adjust.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="in"><a class="brand" href="../">TidyLedger</a><a href="../debt-payoff-calculator/">Debt payoff</a><a href="../budget-calculator/">Budget 50/30/20</a><a href="../invoice-generator/">Invoice generator</a><a href="../#templates">Templates</a></div></nav>
+<main>
+<h1>50/30/20 budget calculator</h1>
+<p class="lede">Type your monthly take-home pay and what you spend. See how you compare with the 50/30/20 rule and how much is left to give a job. Nothing leaves your browser.</p>
+<div class="grid g2">
+<section class="card">
+  <label for="income">Monthly take-home pay ($)</label>
+  <input id="income" type="number" min="0" step="50" value="4500">
+  <div id="groups"></div>
+</section>
+<section class="card">
+  <h3 style="margin-top:0">How you compare</h3>
+  <div class="kpis"><div class="kpi"><b>SPENT + SAVED</b><span id="kTot">–</span></div><div class="kpi"><b>LEFT TO ASSIGN</b><span id="kLeft">–</span></div><div class="kpi"><b>SAVINGS RATE</b><span id="kRate">–</span></div></div>
+  <table><thead><tr><th>Bucket</th><th>Target</th><th>You</th><th>Difference</th></tr></thead><tbody id="cmp"></tbody></table>
+  <div id="bars" style="margin-top:16px"></div>
+  <p id="advice"></p>
+</section>
+</div>
+<div data-cta="budget"></div>
+<h2>What is the 50/30/20 rule?</h2>
+<p>It splits take-home pay into three buckets: about <b>50% for needs</b> (housing, utilities, groceries, insurance, minimum debt payments, getting to work), <b>30% for wants</b> (eating out, entertainment, shopping, subscriptions, travel) and <b>20% for savings</b> and extra debt payments.</p>
+<p>It is a starting point, not a law. In high-cost cities needs often run above 50%; the fix is usually to trim wants rather than savings. If you have high-interest debt, extra payments on it count toward the 20%.</p>
+<h2>Making it stick</h2>
+<p>A budget only works if you compare it with what you actually spent. Log spending weekly, check each category against the plan once a month, and move money between categories on purpose rather than by accident.</p>
+</main>
+<footer><div class="in">© TidyLedger · Free tools and spreadsheet templates · Calculations run in your browser; nothing is stored or sent.</div></footer>
+<script src="../assets/products.js"></script>
+<script>
+const $=s=>document.querySelector(s),money=v=>(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const G={Needs:[['Rent / mortgage',1400],['Utilities',180],['Groceries',450],['Transport',220],['Insurance',160],['Minimum debt payments',150]],Wants:[['Eating out',180],['Entertainment',80],['Shopping',150],['Subscriptions',45]],Savings:[['Emergency fund',300],['Retirement',300],['Extra debt payments',100]]};
+const T={Needs:.5,Wants:.3,Savings:.2};
+$('#groups').innerHTML=Object.entries(G).map(([g,items])=>`<h3>${g}</h3>`+items.map(([n,v],i)=>`<label for="${g}${i}">${n}</label><input id="${g}${i}" data-g="${g}" type="number" min="0" step="10" value="${v}">`).join('')).join('');
+document.querySelectorAll('input').forEach(i=>i.oninput=calc);
+function calc(){const inc=+$('#income').value||0,sum={Needs:0,Wants:0,Savings:0};
+ document.querySelectorAll('[data-g]').forEach(i=>sum[i.dataset.g]+=+i.value||0);
+ const tot=sum.Needs+sum.Wants+sum.Savings;$('#kTot').textContent=money(tot);$('#kLeft').textContent=money(inc-tot);$('#kLeft').className=inc-tot<0?'bad':'';
+ $('#kRate').textContent=inc?Math.round(sum.Savings/inc*100)+'%':'–';
+ $('#cmp').innerHTML=Object.keys(T).map(g=>{const t=inc*T[g],d=g==='Savings'?sum[g]-t:t-sum[g];return`<tr><td>${g} (${T[g]*100}%)</td><td>${money(t)}</td><td>${money(sum[g])} <span class="note">${inc?Math.round(sum[g]/inc*100)+'%':''}</span></td><td class="${d<0?'bad':'good'}">${d<0?(g==='Savings'?'short ':'over ')+money(-d):'on track'}</td></tr>`}).join('');
+ $('#bars').innerHTML=inc?Object.keys(T).map(g=>`<div class="note">${g}: ${Math.round(sum[g]/inc*100)}% (target ${T[g]*100}%)</div><div style="background:#eee;border-radius:5px;margin:3px 0 10px;position:relative"><div class="bar" style="width:${Math.min(100,sum[g]/inc*100)}%;${(g!=='Savings'&&sum[g]>inc*T[g])?'background:#b42318':''}"></div><div style="position:absolute;top:-3px;left:${T[g]*100}%;width:2px;height:16px;background:#1d2b28"></div></div>`).join(''):'';
+ const tips=[];if(inc-tot<0)tips.push(`You are spending ${money(tot-inc)} more than you take home.`);else if(inc-tot>0)tips.push(`${money(inc-tot)} has no job yet. Put it toward savings or a goal so it doesn't drift into wants.`);
+ if(sum.Wants>inc*.3)tips.push(`Wants are ${money(sum.Wants-inc*.3)} above 30%. Eating out and subscriptions are the easiest places to trim.`);
+ if(sum.Savings<inc*.2)tips.push(`Savings are ${money(inc*.2-sum.Savings)} below 20%.`);
+ $('#advice').innerHTML=tips.join('<br>')||'Nicely balanced.';}
+calc();
+</script>
+</body>
+</html>

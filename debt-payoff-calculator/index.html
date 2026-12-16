@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debt Payoff Calculator: Snowball vs Avalanche (Free) | TidyLedger</title>
+<meta name="description" content="Free debt payoff calculator. Enter your debts, compare the snowball and avalanche methods, and see your debt-free date, total interest and a month-by-month payment plan.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="in"><a class="brand" href="../">TidyLedger</a><a href="../debt-payoff-calculator/">Debt payoff</a><a href="../budget-calculator/">Budget 50/30/20</a><a href="../invoice-generator/">Invoice generator</a><a href="../#templates">Templates</a></div></nav>
+<main>
+<h1>Debt payoff calculator: snowball vs avalanche</h1>
+<p class="lede">Enter your debts and what you can pay each month. See your debt-free date, how much interest you'll pay, and which method saves more. Nothing you type leaves your browser.</p>
+
+<div class="grid g2">
+<section class="card">
+  <h3 style="margin-top:0">Your debts</h3>
+  <table id="debts"><thead><tr><th>Name</th><th>Balance $</th><th>APR %</th><th>Min $</th><th></th></tr></thead><tbody></tbody></table>
+  <p><button class="ghost" id="add" type="button">+ Add a debt</button></p>
+  <label for="budget">Total you can pay each month, including minimums ($)</label>
+  <input id="budget" type="number" min="0" step="10" value="1100">
+  <label for="method">Method</label>
+  <select id="method"><option value="avalanche">Avalanche: highest interest rate first</option><option value="snowball">Snowball: smallest balance first</option></select>
+  <p class="note" id="warn"></p>
+</section>
+<section class="card">
+  <h3 style="margin-top:0">Your plan</h3>
+  <div class="kpis">
+    <div class="kpi"><b>DEBT-FREE</b><span id="kFree">–</span></div>
+    <div class="kpi"><b>MONTHS</b><span id="kMonths">–</span></div>
+    <div class="kpi"><b>TOTAL INTEREST</b><span id="kInt">–</span></div>
+    <div class="kpi"><b>SAVED VS MINIMUMS</b><span id="kSaved" class="good">–</span></div>
+  </div>
+  <p id="compare"></p>
+  <table id="order"><thead><tr><th>Pay in this order</th><th>Paid off</th><th>Month</th></tr></thead><tbody></tbody></table>
+</section>
+</div>
+
+<div data-cta="debt"></div>
+
+<section class="card" style="margin-top:20px">
+  <h3 style="margin-top:0">Month-by-month payments</h3>
+  <p class="note">What to pay on each debt. The debt getting your extra money is in bold.</p>
+  <div style="overflow-x:auto"><table id="sched"></table></div>
+</section>
+
+<h2>How the two methods work</h2>
+<p>Both methods pay the minimum on every debt each month. The difference is where the extra money goes.</p>
+<p><b>Avalanche</b> sends every extra dollar to the debt with the highest interest rate. Mathematically, it always costs the least interest.</p>
+<p><b>Snowball</b> sends extra money to the smallest balance first. You clear whole debts sooner, which many people find keeps them going. It usually costs a little more interest.</p>
+<p>With either method, when a debt is paid off its minimum payment rolls into the next one. That roll-over is why the plan speeds up over time.</p>
+<h2>Assumptions</h2>
+<p class="note">Interest is charged monthly at APR ÷ 12, rates stay fixed, and no new charges are added. Your lender may calculate interest daily, so real figures will differ slightly. This is an estimate, not financial advice.</p>
+</main>
+<footer><div class="in">© TidyLedger · Free tools and spreadsheet templates · Calculations run in your browser; nothing is stored or sent.</div></footer>
+<script src="../assets/products.js"></script>
+<script>
+const $=s=>document.querySelector(s), money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const seed=[['Store card',850,26.99,35],['Visa',4200,22.49,105],['Car loan',9800,6.9,310],['Personal loan',3100,11.99,120],['Student loan',18500,5.05,210]];
+function row(d){const tr=document.createElement('tr');tr.innerHTML=`<td><input value="${d[0]}" aria-label="Debt name"></td><td><input type="number" min="0" step="any" value="${d[1]}" aria-label="Balance"></td><td><input type="number" min="0" step="any" value="${d[2]}" aria-label="APR"></td><td><input type="number" min="0" step="any" value="${d[3]}" aria-label="Minimum payment"></td><td><button class="rm" type="button" aria-label="Remove">×</button></td>`;
+ tr.querySelector('.rm').onclick=()=>{tr.remove();calc();};tr.querySelectorAll('input').forEach(i=>i.oninput=calc);$('#debts tbody').appendChild(tr);}
+seed.forEach(row);$('#add').onclick=()=>{row(['New debt',1000,18,30]);calc();};
+$('#budget').oninput=calc;$('#method').onchange=calc;
+function read(){return[...$('#debts tbody').rows].map(r=>{const v=[...r.querySelectorAll('input')].map(i=>i.value);return{name:v[0]||'Debt',bal:+v[1]||0,apr:+v[2]||0,min:+v[3]||0};}).filter(d=>d.bal>0);}
+function simulate(debts,budget,method,roll){
+ const order=debts.map((d,i)=>i).sort((a,b)=>method==='snowball'?debts[a].bal-debts[b].bal:debts[b].apr-debts[a].apr);
+ const bal=debts.map(d=>d.bal),paid=debts.map(()=>null),rows=[];let interest=0,m=0;
+ while(bal.some(b=>b>0.005)&&m<600){m++;const pay=debts.map(()=>0);
+  bal.forEach((b,i)=>{if(b>0.005){const int=b*debts[i].apr/1200;interest+=int;bal[i]=b+int;}});
+  let left=roll?budget:Infinity;
+  debts.forEach((d,i)=>{if(bal[i]>0.005){const p=Math.min(bal[i],d.min);pay[i]=p;bal[i]-=p;if(roll)left-=p;}});
+  let focus=-1;
+  if(roll){for(const i of order){if(left<=0.005)break;if(bal[i]>0.005){if(focus<0)focus=i;const p=Math.min(bal[i],left);pay[i]+=p;bal[i]-=p;left-=p;}}}
+  bal.forEach((b,i)=>{if(b<=0.005&&paid[i]===null&&debts[i].bal>0){bal[i]=0;paid[i]=m;}});
+  rows.push({m,pay,focus});
+  if(!roll&&m>=600)break;}
+ return{months:bal.some(b=>b>0.005)?null:m,interest,paid,rows,order};}
+function addMonths(n){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-US',{month:'short',year:'numeric'});}
+function calc(){
+ const debts=read(),budget=+$('#budget').value||0,method=$('#method').value,mins=debts.reduce((s,d)=>s+d.min,0);
+ $('#warn').innerHTML=budget<mins?`<span class="bad">Your budget is below the minimum payments (${money(mins)}). Raise it to see a plan.</span>`:`Minimums add up to ${money(mins)}. The extra ${money(budget-mins)} goes to one debt at a time.`;
+ if(!debts.length||budget<mins){['#kFree','#kMonths','#kInt','#kSaved'].forEach(s=>$(s).textContent='–');$('#order tbody').innerHTML='';$('#sched').innerHTML='';$('#compare').textContent='';return;}
+ const p=simulate(debts,budget,method,true),base=simulate(debts,budget,method,false),other=simulate(debts,budget,method==='snowball'?'avalanche':'snowball',true);
+ $('#kFree').textContent=p.months?addMonths(p.months):'50+ years';$('#kMonths').textContent=p.months||'600+';$('#kInt').textContent=money(p.interest);
+ $('#kSaved').textContent=base.months===null?'Minimums never finish':money(Math.max(0,base.interest-p.interest));
+ const diff=other.interest-p.interest,oname=method==='snowball'?'avalanche':'snowball';
+ $('#compare').innerHTML=Math.abs(diff)<1?`Snowball and avalanche come out the same for these debts.`:diff>0?`This saves <b>${money(diff)}</b> in interest compared with the ${oname} method.`:`The ${oname} method would save <b>${money(-diff)}</b> more in interest${other.months&&p.months&&other.months!==p.months?` and finish ${Math.abs(p.months-other.months)} month(s) ${other.months<p.months?'sooner':'later'}`:''}.`;
+ $('#order tbody').innerHTML=p.order.map(i=>`<tr><td>${debts[i].name}</td><td>${p.paid[i]?addMonths(p.paid[i]):'–'}</td><td>${p.paid[i]||'–'}</td></tr>`).join('');
+ const show=p.rows.slice(0,120);
+ $('#sched').innerHTML=`<thead><tr><th>Month</th>${debts.map(d=>`<th>${d.name}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+show.map(r=>`<tr><td>${addMonths(r.m)}</td>${r.pay.map((v,i)=>`<td>${v>0?(i===r.focus?'<b>'+money(v)+'</b>':money(v)):'–'}</td>`).join('')}<td>${money(r.pay.reduce((a,b)=>a+b,0))}</td></tr>`).join('')+'</tbody>'+(p.rows.length>120?`<caption class="note">First 120 months shown.</caption>`:'');
+}
+calc();
+</script>
+</body>
+</html>
