@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mileage Deduction Calculator (IRS Standard Rate, Free) | TidyLedger</title>
+<meta name="description" content="Free mileage deduction calculator. Enter business miles to see your deduction at the IRS standard mileage rate and roughly how much tax it saves. Includes a quick trip log.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="in"><a class="brand" href="../">TidyLedger</a><a href="../debt-payoff-calculator/">Debt payoff</a><a href="../budget-calculator/">Budget 50/30/20</a><a href="../invoice-generator/">Invoice generator</a><a href="../rental-property-calculator/">Rental property</a><a href="../self-employment-tax-calculator/">Self-employment tax</a><a href="../mileage-deduction-calculator/">Mileage</a><a href="../#templates">Templates</a></div></nav>
+<main>
+<h1>Mileage deduction calculator</h1>
+<p class="lede">If you drive your own car for business, each business mile is deductible at the IRS standard rate. Enter your miles, or add up trips, to see the deduction and roughly what it saves you. Nothing leaves your browser.</p>
+<div class="grid g2">
+<section class="card">
+  <label for="rate">Standard mileage rate ($ per mile)</label><input id="rate" type="number" min="0" step="0.005" value="0.725">
+  <p class="note">The IRS business rate was 72.5¢ a mile for 2026. The IRS announces each new year's rate around late December. Check irs.gov and update this box.</p>
+  <label for="miles">Business miles this year</label><input id="miles" type="number" min="0" step="10" value="6000">
+  <label for="trate">Your combined tax rate (%)</label><input id="trate" type="number" min="0" max="60" step="1" value="27">
+  <p class="note">For the self-employed, roughly 15.3% self-employment tax plus your income tax bracket.</p>
+  <h3>Quick trip log (optional)</h3>
+  <p class="note">Add trips here and the total replaces the miles above.</p>
+  <div id="trips"></div>
+  <button class="btn ghost" id="add" type="button">Add a trip</button>
+</section>
+<section class="card">
+  <h3 style="margin-top:0">Your deduction</h3>
+  <div class="kpis"><div class="kpi"><b>BUSINESS MILES</b><span id="kM">–</span></div><div class="kpi"><b>DEDUCTION</b><span id="kD">–</span></div><div class="kpi"><b>APPROX. TAX SAVED</b><span id="kS">–</span></div></div>
+  <table><tbody id="tbl"></tbody></table>
+</section>
+</div>
+<div data-cta="bookkeeping"></div>
+<h2>What counts as business miles</h2>
+<p>Driving to meet clients, between job sites, to pick up supplies, to the bank for business, or from your home office to another work location usually counts. Commuting from home to a regular workplace does not. Personal side trips during a business drive don't count either.</p>
+<h2>Keep a log, or lose the deduction</h2>
+<p>The IRS expects a record made at or near the time of each trip: the date, where you went, the business purpose and the miles. A year-end guess doesn't hold up in an audit. Logging trips weekly in a spreadsheet takes a minute and gives you the total at tax time.</p>
+<p>You can use the standard rate or your actual car costs (gas, repairs, insurance, depreciation) times your business-use share. Many people pick whichever is higher, but there are rules about switching, so check before you change methods.</p>
+<p class="note">For education only, not tax advice.</p>
+</main>
+<footer><div class="in">© TidyLedger · Free tools and spreadsheet templates · Calculations run in your browser; nothing is stored or sent.</div></footer>
+<script src="../assets/products.js"></script>
+<script>
+const $=s=>document.querySelector(s),money=x=>'$'+Math.round(x).toLocaleString('en-US');
+let n=0;
+function addTrip(d,m){const i=n++;$('#trips').insertAdjacentHTML('beforeend',`<div class="grid g2" style="gap:8px"><div><label for="td${i}">Trip</label><input id="td${i}" type="text" placeholder="Client visit, supplies..." value="${d||''}"></div><div><label for="tm${i}">Miles</label><input id="tm${i}" class="tm" type="number" min="0" step="0.1" value="${m||''}"></div></div>`);bind();}
+function bind(){document.querySelectorAll('input').forEach(i=>i.oninput=calc);}
+$('#add').onclick=()=>addTrip();
+function calc(){
+ const tm=[...document.querySelectorAll('.tm')].reduce((a,i)=>a+(+i.value||0),0);
+ const miles=tm>0?tm:(+$('#miles').value||0),rate=+$('#rate').value||0,ded=miles*rate,sav=ded*(+$('#trate').value||0)/100;
+ $('#kM').textContent=Math.round(miles).toLocaleString('en-US');$('#kD').textContent=money(ded);$('#kS').textContent=money(sav);
+ $('#tbl').innerHTML=[['Miles used',(tm>0?'from trip log: ':'')+Math.round(miles).toLocaleString('en-US')],['Rate per mile','$'+rate],['Deduction',money(ded)],['Per month',money(ded/12)],['Approx. tax saved',money(sav)]].map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('');}
+bind();calc();
+</script>
+</body>
+</html>

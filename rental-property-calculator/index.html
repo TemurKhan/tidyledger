@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rental Property Calculator: Cash Flow, Cap Rate, Cash-on-Cash (Free) | TidyLedger</title>
+<meta name="description" content="Free rental property calculator. Enter price, rent, loan and expenses to see monthly cash flow, cap rate, cash-on-cash return and the 1% rule check. Runs in your browser.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="in"><a class="brand" href="../">TidyLedger</a><a href="../debt-payoff-calculator/">Debt payoff</a><a href="../budget-calculator/">Budget 50/30/20</a><a href="../invoice-generator/">Invoice generator</a><a href="../rental-property-calculator/">Rental property</a><a href="../self-employment-tax-calculator/">Self-employment tax</a><a href="../mileage-deduction-calculator/">Mileage</a><a href="../#templates">Templates</a></div></nav>
+<main>
+<h1>Rental property calculator</h1>
+<p class="lede">See whether a rental pays for itself. Enter the price, loan, rent and running costs to get monthly cash flow, cap rate and cash-on-cash return. Nothing leaves your browser.</p>
+<div class="grid g2">
+<section class="card">
+  <h3 style="margin-top:0">Purchase</h3>
+  <label for="price">Purchase price ($)</label><input id="price" type="number" min="0" step="1000" value="250000">
+  <label for="down">Down payment (%)</label><input id="down" type="number" min="0" max="100" step="1" value="25">
+  <label for="close">Closing costs and repairs ($)</label><input id="close" type="number" min="0" step="500" value="8000">
+  <label for="rate">Mortgage interest rate (%)</label><input id="rate" type="number" min="0" step="0.05" value="7">
+  <label for="years">Loan term (years)</label><input id="years" type="number" min="1" step="1" value="30">
+  <h3>Income</h3>
+  <label for="rent">Monthly rent ($)</label><input id="rent" type="number" min="0" step="25" value="2200">
+  <label for="vac">Vacancy (% of rent)</label><input id="vac" type="number" min="0" max="100" step="1" value="5">
+  <h3>Monthly expenses</h3>
+  <label for="tax">Property tax ($/month)</label><input id="tax" type="number" min="0" step="10" value="250">
+  <label for="ins">Insurance ($/month)</label><input id="ins" type="number" min="0" step="10" value="110">
+  <label for="hoa">HOA ($/month)</label><input id="hoa" type="number" min="0" step="10" value="0">
+  <label for="maint">Repairs and maintenance (% of rent)</label><input id="maint" type="number" min="0" step="1" value="8">
+  <label for="mgmt">Property management (% of rent)</label><input id="mgmt" type="number" min="0" step="1" value="0">
+  <label for="other">Other: utilities, lawn, etc. ($/month)</label><input id="other" type="number" min="0" step="10" value="50">
+</section>
+<section class="card">
+  <h3 style="margin-top:0">Results</h3>
+  <div class="kpis"><div class="kpi"><b>MONTHLY CASH FLOW</b><span id="kCF">–</span></div><div class="kpi"><b>CAP RATE</b><span id="kCap">–</span></div><div class="kpi"><b>CASH-ON-CASH</b><span id="kCoC">–</span></div></div>
+  <table><tbody id="tbl"></tbody></table>
+  <p id="advice"></p>
+</section>
+</div>
+<div data-cta="rental"></div>
+<h2>How the numbers work</h2>
+<p><b>Net operating income (NOI)</b> is rent after vacancy minus operating expenses (tax, insurance, HOA, repairs, management and other costs). It leaves out the mortgage. <b>Cap rate</b> is yearly NOI divided by the purchase price, so you can compare properties no matter how they are financed.</p>
+<p><b>Cash flow</b> is NOI minus the mortgage payment (principal and interest). <b>Cash-on-cash return</b> is yearly cash flow divided by the cash you put in: down payment plus closing costs and repairs.</p>
+<p>The <b>1% rule</b> is a quick screen: monthly rent of at least 1% of the price suggests the property may cash-flow. It is a rough filter, not a verdict. Always run the full numbers.</p>
+<h2>Budget for the unglamorous costs</h2>
+<p>New landlords most often underestimate vacancy, repairs and big replacements such as roofs, water heaters and HVAC. Setting aside 5–10% of rent for each is common. After you buy, track actual rent and expenses by property so you can see real cash flow and have Schedule E totals ready at tax time.</p>
+<p class="note">For education only, not financial or tax advice.</p>
+</main>
+<footer><div class="in">© TidyLedger · Free tools and spreadsheet templates · Calculations run in your browser; nothing is stored or sent.</div></footer>
+<script src="../assets/products.js"></script>
+<script>
+const $=s=>document.querySelector(s),v=id=>+$('#'+id).value||0,money=x=>(x<0?'-':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US'),pct=x=>(Math.round(x*1000)/10)+'%';
+document.querySelectorAll('input').forEach(i=>i.oninput=calc);
+function calc(){
+ const price=v('price'),down=price*v('down')/100,loan=price-down,r=v('rate')/1200,n=v('years')*12;
+ const pmt=loan<=0?0:(r?loan*r/(1-Math.pow(1+r,-n)):loan/n);
+ const rent=v('rent'),eff=rent*(1-v('vac')/100);
+ const opex=v('tax')+v('ins')+v('hoa')+v('other')+rent*(v('maint')+v('mgmt'))/100;
+ const noi=eff-opex,cf=noi-pmt,cash=down+v('close');
+ const cap=price?noi*12/price:0,coc=cash?cf*12/cash:0;
+ $('#kCF').textContent=money(cf);$('#kCF').className=cf<0?'bad':'good';
+ $('#kCap').textContent=price?pct(cap):'–';$('#kCoC').textContent=cash?pct(coc):'–';$('#kCoC').className=coc<0?'bad':'';
+ const rows=[['Effective rent (after vacancy)',money(eff)],['Operating expenses',money(opex)],['Net operating income (NOI)',money(noi)],['Mortgage payment (P&I)',money(pmt)],['Cash flow per month',money(cf)],['Cash flow per year',money(cf*12)],['Cash invested',money(cash)],['Loan amount',money(loan)],['Rent-to-price (1% rule)',price?pct(rent/price):'–']];
+ $('#tbl').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('');
+ const t=[];
+ if(cf<0)t.push(`This property loses ${money(-cf)} a month at these numbers. You would need about ${money(-cf/(1-v('vac')/100))} more rent, a bigger down payment or lower costs to break even.`);
+ else t.push(`It cash-flows ${money(cf)} a month (${money(cf*12)} a year) after the mortgage.`);
+ if(price&&rent/price<0.01)t.push('Rent is below 1% of the price, which is common in expensive markets. Returns then rely more on appreciation and paying down the loan.');
+ if(v('maint')<5)t.push('Repairs set below 5% of rent may be optimistic.');
+ $('#advice').innerHTML=t.join('<br>');}
+calc();
+</script>
+</body>
+</html>

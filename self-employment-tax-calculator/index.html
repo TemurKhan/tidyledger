@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-Employment Tax Calculator 2027 + Quarterly Estimates (Free) | TidyLedger</title>
+<meta name="description" content="Free self-employment tax calculator for 2026 and 2027. Estimate Social Security and Medicare tax on freelance profit, a rough income tax set-aside, and each quarterly estimated payment.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav class="nav"><div class="in"><a class="brand" href="../">TidyLedger</a><a href="../debt-payoff-calculator/">Debt payoff</a><a href="../budget-calculator/">Budget 50/30/20</a><a href="../invoice-generator/">Invoice generator</a><a href="../rental-property-calculator/">Rental property</a><a href="../self-employment-tax-calculator/">Self-employment tax</a><a href="../mileage-deduction-calculator/">Mileage</a><a href="../#templates">Templates</a></div></nav>
+<main>
+<h1>Self-employment tax calculator</h1>
+<p class="lede">Freelancers and sole proprietors pay both halves of Social Security and Medicare. Enter your expected profit to estimate self-employment tax, a rough income tax set-aside and your quarterly payments. Nothing leaves your browser.</p>
+<div class="grid g2">
+<section class="card">
+  <label for="yr">Tax year</label>
+  <select id="yr"><option value="2027" selected>2027 (wage base $192,300)</option><option value="2026">2026 (wage base $184,500)</option></select>
+  <label for="profit">Expected net profit from self-employment ($/year)</label><input id="profit" type="number" min="0" step="500" value="60000">
+  <p class="note">Net profit is income minus business expenses (Schedule C line 31).</p>
+  <label for="wages">W-2 wages from a job, if any ($/year)</label><input id="wages" type="number" min="0" step="500" value="0">
+  <label for="itr">Your estimated income tax rate on this profit (%)</label><input id="itr" type="number" min="0" max="50" step="1" value="12">
+  <p class="note">Federal bracket plus state, roughly. Many freelancers use 10–22% federal plus their state rate.</p>
+</section>
+<section class="card">
+  <h3 style="margin-top:0">Estimate</h3>
+  <div class="kpis"><div class="kpi"><b>SELF-EMPLOYMENT TAX</b><span id="kSE">–</span></div><div class="kpi"><b>TOTAL TO SET ASIDE</b><span id="kTot">–</span></div><div class="kpi"><b>EACH QUARTER</b><span id="kQ">–</span></div></div>
+  <table><tbody id="tbl"></tbody></table>
+  <p id="advice"></p>
+</section>
+</div>
+<div data-cta="bookkeeping"></div>
+<h2>How self-employment tax is figured</h2>
+<p>Self-employment tax is <b>15.3%</b>: 12.4% for Social Security plus 2.9% for Medicare. It applies to <b>92.35%</b> of your net profit, which mirrors the employer half an employee never sees. The Social Security part stops at the yearly wage base, which is <b>$192,300 for 2027</b> ($184,500 for 2026). W-2 wages count toward that cap first. Medicare has no cap, and an extra 0.9% applies to earnings above $200,000 for single filers ($250,000 married filing jointly). This calculator leaves that extra 0.9% out.</p>
+<p>You can deduct <b>half of your self-employment tax</b> when figuring income tax. That is why the income tax line here is based on profit minus that half.</p>
+<h2>Quarterly estimated payments</h2>
+<p>If you expect to owe $1,000 or more, the IRS expects estimated payments during the year, usually due in mid-April, mid-June, mid-September and mid-January. Missing them can mean an underpayment penalty. A simple habit is to move a fixed percentage of every client payment into a separate tax savings account the day it arrives.</p>
+<p class="note">Estimates only, for education and not tax advice. Your actual tax depends on deductions, credits, filing status and state rules.</p>
+</main>
+<footer><div class="in">© TidyLedger · Free tools and spreadsheet templates · Calculations run in your browser; nothing is stored or sent.</div></footer>
+<script src="../assets/products.js"></script>
+<script>
+const $=s=>document.querySelector(s),v=id=>+$('#'+id).value||0,money=x=>(x<0?'-':'')+'$'+Math.abs(Math.round(x)).toLocaleString('en-US');
+const BASE={2027:192300,2026:184500};
+document.querySelectorAll('input,select').forEach(i=>i.oninput=calc);
+function calc(){
+ const p=Math.max(0,v('profit')),se=p*0.9235,room=Math.max(0,BASE[$('#yr').value]-v('wages'));
+ const ss=0.124*Math.min(se,room),med=0.029*se,set=p>=400?ss+med:0,half=set/2;
+ const inc=Math.max(0,p-half)*v('itr')/100,tot=set+inc;
+ $('#kSE').textContent=money(set);$('#kTot').textContent=money(tot);$('#kQ').textContent=money(tot/4);
+ const rows=[['Earnings subject to SE tax (92.35%)',money(se)],['Social Security (12.4%, up to the wage base)',money(ss)],['Medicare (2.9%)',money(med)],['Self-employment tax',money(set)],['Deductible half of SE tax',money(half)],['Estimated income tax',money(inc)],['Total to set aside',money(tot)],['Share of profit to set aside',p?Math.round(tot/p*100)+'%':'–'],['Per month',money(tot/12)]];
+ $('#tbl').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('');
+ const t=[];if(p&&p<400)t.push('Under $400 of net profit, no self-employment tax is due.');
+ if(se>room&&room<BASE[$('#yr').value])t.push('Your W-2 wages already used part of the Social Security cap, so less of your profit is taxed for Social Security.');
+ if(p)t.push(`Rule of thumb: move about ${Math.ceil(tot/p*100)}% of each payment you receive into a tax savings account.`);
+ $('#advice').innerHTML=t.join('<br>');}
+calc();
+</script>
+</body>
+</html>
