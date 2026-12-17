@@ -51,7 +51,7 @@ function calc(){
  $('#tbl').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('');
  const t=[];if(p&&p<400)t.push('Under $400 of net profit, no self-employment tax is due.');
  if(se>room&&room<BASE[$('#yr').value])t.push('Your W-2 wages already used part of the Social Security cap, so less of your profit is taxed for Social Security.');
- if(p)t.push(`Rule of thumb: move about ${Math.ceil(tot/p*100)}% of each payment you receive into a tax savings account.`);
+ if(p)t.push(`Rule of thumb: move about ${Math.round(tot/p*100)}% of each payment you receive into a tax savings account.`);
  $('#advice').innerHTML=t.join('<br>');}
 calc();
 </script>
